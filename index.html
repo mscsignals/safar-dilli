@@ -1,0 +1,194 @@
+<!doctype html>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0f8a72">
+<style>body{margin:0}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Safar Dilli</title>
+<meta name="claude:search" content="Unofficial Delhi Metro route finder demo with 3D style cards. Pick two stations to see interchanges, stops, estimated time and fare. Also lists stations line by line.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Mukta:wght@400;600&display=swap">
+<style>
+/* layout: one phone column, ticket-like raised blocks */
+:root{--bg:#e8f1ee;--card:#fff;--ink:#12302b;--mute:#587069;--edge:#b9d0c9;--go:#0f8a72;--go2:#08604f;--sun:#ffc43d;--sun2:#c99012}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1b19;--card:#172b27;--ink:#eaf6f2;--mute:#9ab8b0;--edge:#07100f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1b19;--card:#172b27;--ink:#eaf6f2;--mute:#9ab8b0;--edge:#07100f;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Mukta,system-ui,sans-serif}
+.app{max-width:460px;margin:auto;padding-block:20px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:18px}
+h1,h2{font-family:"Baloo 2",system-ui,sans-serif;margin:0;line-height:1.1}
+h1{font-size:40px;font-weight:800}h2{font-size:21px}
+.sub{color:var(--mute);margin:0}
+.box{background:var(--card);border-radius:22px;padding:16px;box-shadow:0 7px 0 var(--edge),0 16px 26px #0002;min-width:0}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cube{width:74px;height:74px;flex:none;border-radius:18px;background:linear-gradient(145deg,#ffd96b,#f5ad18);box-shadow:0 8px 0 var(--sun2),0 18px 20px #0003;transform:perspective(300px) rotateX(12deg) rotateY(-18deg);display:grid;place-items:center}
+label{display:block;font-weight:600;color:var(--mute);font-size:14px}
+input{width:100%;font:600 18px Mukta,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:0;border-radius:12px;padding:10px 12px;box-shadow:inset 0 3px 6px #0003;margin-bottom:12px}
+button{font:800 17px "Baloo 2",system-ui,sans-serif;border:0;border-radius:14px;padding:10px 14px;cursor:pointer;background:var(--go);color:#fff;box-shadow:0 6px 0 var(--go2);transition:transform .1s,box-shadow .1s}
+button:active{transform:translateY(5px);box-shadow:0 1px 0 var(--go2)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.alt{background:var(--sun);color:#2b2000;box-shadow:0 6px 0 var(--sun2)}
+.tabs button[aria-pressed="false"]{background:var(--card);color:var(--ink);box-shadow:0 6px 0 var(--edge)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stat{text-align:center;padding:10px}.stat b{display:block;font:800 30px "Baloo 2",system-ui,sans-serif}
+.leg{border-top:10px solid var(--c)}
+ol{list-style:none;margin:10px 0 0;padding:0}
+li{position:relative;padding:4px 0 4px 26px}
+li::before{content:"";position:absolute;left:6px;top:0;bottom:0;width:5px;background:var(--c)}
+li::after{content:"";position:absolute;left:1px;top:9px;width:15px;height:15px;border-radius:50%;background:#fff;border:4px solid var(--c)}
+summary{cursor:pointer;font:800 19px "Baloo 2",system-ui,sans-serif;border-left:12px solid var(--c);padding-left:10px}
+small{color:var(--mute)}
+#st{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:15}
+.wrap{max-width:460px;margin:auto;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 32px}
+#back{background:var(--card);color:var(--ink);box-shadow:0 5px 0 var(--edge);width:48px;height:48px;border-radius:50%;font-size:22px}
+#st h2{font-size:34px;margin:18px 0 12px}
+#q{box-shadow:0 6px 0 var(--edge),0 10px 20px #0002;background:var(--card);border-radius:30px;padding:14px 20px;margin-bottom:18px}
+#list{display:grid;gap:14px}
+.item{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:22px;padding:12px;box-shadow:0 5px 0 var(--edge)}
+.item button{box-shadow:none;background:none;color:var(--ink);padding:0}
+.item .sel{flex:1;min-width:0;display:flex;align-items:center;gap:14px;text-align:left;font-family:Mukta,system-ui,sans-serif}
+.ic{width:52px;height:52px;flex:none;border-radius:15px;display:grid;place-items:center;box-shadow:0 5px 0 #0003}
+.sel b{display:block;font-size:18px;line-height:1.3}.sel small{display:block;font-weight:400}
+.item .fav{width:44px;height:44px;flex:none;border-radius:50%;background:var(--bg);font-size:24px}
+.item .fav[aria-pressed="true"]{color:#d6264f}
+#pick{position:fixed;inset:0;background:#000a;display:grid;place-items:center;padding:24px;z-index:20}
+#pick .box{width:min(340px,100%);display:grid;gap:18px;text-align:center}
+#out,#lines{display:grid;gap:18px}
+</style>
+<main class="app">
+<header class="hero"><div><h1>Safar Dilli</h1><p class="sub" data-t="sub"></p></div>
+<div class="cube" aria-hidden="true"><svg width="46" height="46" viewBox="0 0 24 24" fill="#12302b"><path d="M6 3h12a2 2 0 012 2v11a3 3 0 01-3 3l2 3h-2.4l-2-3H9.4l-2 3H5l2-3a3 3 0 01-3-3V5a2 2 0 012-2zm0 3v5h12V6zm2 8a1.5 1.5 0 100 3 1.5 1.5 0 000-3zm8 0a1.5 1.5 0 100 3 1.5 1.5 0 000-3z"/></svg></div></header>
+<nav class="row tabs"><button id="tr" aria-pressed="true" data-t="route"></button><button id="tl" aria-pressed="false" data-t="lines"></button></nav>
+<section id="route">
+<form class="box" id="f">
+<label for="a" data-t="from"></label><input id="a" value="Hauz Khas" readonly aria-haspopup="dialog">
+<label for="b" data-t="to"></label><input id="b" value="Terminal 1-IGI Airport" readonly aria-haspopup="dialog">
+<div class="row"><button type="button" class="alt" id="swap" data-t="swap"></button><button data-t="go"></button></div>
+</form>
+<div id="out" aria-live="polite" style="margin-top:22px"></div>
+</section>
+<section id="lines" hidden></section>
+<small data-t="note"></small>
+<button type="button" id="lang">हिन्दी / English</button>
+</main>
+<div id="st" role="dialog" aria-modal="true" aria-labelledby="stt" hidden><div class="wrap">
+<button type="button" id="back" aria-label="Back">&#8592;</button><h2 id="stt"></h2>
+<input id="q" type="search" autocomplete="off">
+<div id="list"></div></div></div>
+<div id="pick" role="dialog" aria-modal="true" aria-labelledby="pt"><div class="box"><h2 id="pt">Choose language<br>भाषा चुनें</h2><button type="button" data-l="en">English</button><button type="button" data-l="hi" class="alt">हिन्दी</button></div></div>
+<script>
+const L={
+R:["Red Line","#c8202a","Rithala|Rohini West|Rohini East|Madhuban Chowk|Kohat Enclave|Netaji Subhash Place|Keshav Puram|Kanhaiya Nagar|Inderlok|Shastri Nagar|Pratap Nagar|Pul Bangash|Tis Hazari|Kashmere Gate|Shastri Park|Seelampur|Welcome|Shahdara|Mansarovar Park|Jhilmil|Dilshad Garden|Shaheed Nagar|Raj Bagh|Rajendra Nagar|Shyam Park|Mohan Nagar|Arthala|Hindon River|Shaheed Sthal (New Bus Adda)"],
+Y:["Yellow Line","#e0a800","Samaypur Badli|Rohini Sector 18-19|Haiderpur Badli Mor|Jahangirpuri|Adarsh Nagar|Azadpur|Model Town|GTB Nagar|Vishwavidyalaya|Vidhan Sabha|Civil Lines|Kashmere Gate|Chandni Chowk|Chawri Bazar|New Delhi|Rajiv Chowk|Patel Chowk|Central Secretariat|Udyog Bhawan|Lok Kalyan Marg|Jor Bagh|Dilli Haat-INA|AIIMS|Green Park|Hauz Khas|Malviya Nagar|Saket|Qutab Minar|Chhatarpur|Sultanpur|Ghitorni|Arjan Garh|Guru Dronacharya|Sikandarpur|MG Road|IFFCO Chowk|Millennium City Centre Gurugram"],
+B:["Blue Line","#2467b8","Dwarka Sector 21|Dwarka Sector 8|Dwarka Sector 9|Dwarka Sector 10|Dwarka Sector 11|Dwarka Sector 12|Dwarka Sector 13|Dwarka Sector 14|Dwarka|Dwarka Mor|Nawada|Uttam Nagar West|Uttam Nagar East|Janakpuri West|Janakpuri East|Tilak Nagar|Subhash Nagar|Tagore Garden|Rajouri Garden|Ramesh Nagar|Moti Nagar|Kirti Nagar|Shadipur|Patel Nagar|Rajendra Place|Karol Bagh|Jhandewalan|RK Ashram Marg|Rajiv Chowk|Barakhamba Road|Mandi House|Supreme Court|Indraprastha|Yamuna Bank|Akshardham|Mayur Vihar-1|Mayur Vihar Extension|New Ashok Nagar|Noida Sector 15|Noida Sector 16|Noida Sector 18|Botanical Garden|Golf Course|Noida City Centre|Noida Sector 34|Noida Sector 52|Noida Sector 61|Noida Sector 59|Noida Sector 62|Noida Electronic City"],
+V:["Blue Line (Vaishali branch)","#4a90d9","Yamuna Bank|Laxmi Nagar|Nirman Vihar|Preet Vihar|Karkarduma|Anand Vihar ISBT|Kaushambi|Vaishali"],
+M:["Magenta Line","#c4118f","Botanical Garden|Okhla Bird Sanctuary|Kalindi Kunj|Jasola Vihar Shaheen Bagh|Okhla Vihar|Jamia Millia Islamia|Sukhdev Vihar|Okhla NSIC|Kalkaji Mandir|Nehru Enclave|Greater Kailash|Chirag Delhi|Panchsheel Park|Hauz Khas|IIT Delhi|RK Puram|Munirka|Vasant Vihar|Shankar Vihar|Terminal 1-IGI Airport|Sadar Bazar Cantonment|Palam|Dashrath Puri|Dabri Mor-Janakpuri South|Janakpuri West|Krishna Park Extension"],
+P:["Violet Line","#6b2fb3","Kashmere Gate|Lal Qila|Jama Masjid|Delhi Gate|ITO|Mandi House|Janpath|Central Secretariat|Khan Market|JLN Stadium|Jangpura|Lajpat Nagar|Moolchand|Kailash Colony|Nehru Place|Kalkaji Mandir|Govindpuri|Harkesh Nagar Okhla|Jasola Apollo|Sarita Vihar|Mohan Estate|Tughlakabad|Badarpur Border|Sarai|NHPC Chowk|Mewla Maharajpur|Sector 28|Badkhal Mor|Old Faridabad|Neelam Chowk Ajronda|Bata Chowk|Escorts Mujesar|Sant Surdas (Sihi)|Raja Nahar Singh (Ballabhgarh)"]};
+const HI={
+"R": "रिठाला|रोहिणी वेस्ट|रोहिणी ईस्ट|मधुबन चौक|कोहाट एन्क्लेव|नेताजी सुभाष प्लेस|केशव पुरम|कन्हैया नगर|इंद्रलोक|शास्त्री नगर|प्रताप नगर|पुल बंगश|तीस हज़ारी|कश्मीरी गेट|शास्त्री पार्क|सीलमपुर|वेलकम|शाहदरा|मानसरोवर पार्क|झिलमिल|दिलशाद गार्डन|शहीद नगर|राज बाग|राजेंद्र नगर|श्याम पार्क|मोहन नगर|अर्थला|हिंडन रिवर|शहीद स्थल (नया बस अड्डा)",
+"Y": "समयपुर बादली|रोहिणी सेक्टर 18-19|हैदरपुर बादली मोड़|जहाँगीरपुरी|आदर्श नगर|आज़ादपुर|मॉडल टाउन|जीटीबी नगर|विश्वविद्यालय|विधान सभा|सिविल लाइंस|कश्मीरी गेट|चाँदनी चौक|चावड़ी बाज़ार|नई दिल्ली|राजीव चौक|पटेल चौक|केंद्रीय सचिवालय|उद्योग भवन|लोक कल्याण मार्ग|जोर बाग|दिल्ली हाट-आईएनए|एम्स|ग्रीन पार्क|हौज़ खास|मालवीय नगर|साकेत|क़ुतुब मीनार|छतरपुर|सुल्तानपुर|घिटोरनी|अर्जन गढ़|गुरु द्रोणाचार्य|सिकंदरपुर|एमजी रोड|इफ़को चौक|मिलेनियम सिटी सेंटर गुरुग्राम",
+"B": "द्वारका सेक्टर 21|द्वारका सेक्टर 8|द्वारका सेक्टर 9|द्वारका सेक्टर 10|द्वारका सेक्टर 11|द्वारका सेक्टर 12|द्वारका सेक्टर 13|द्वारका सेक्टर 14|द्वारका|द्वारका मोड़|नवादा|उत्तम नगर वेस्ट|उत्तम नगर ईस्ट|जनकपुरी वेस्ट|जनकपुरी ईस्ट|तिलक नगर|सुभाष नगर|टैगोर गार्डन|राजौरी गार्डन|रमेश नगर|मोती नगर|कीर्ति नगर|शादीपुर|पटेल नगर|राजेंद्र प्लेस|करोल बाग|झंडेवालान|आरके आश्रम मार्ग|राजीव चौक|बाराखंभा रोड|मंडी हाउस|सुप्रीम कोर्ट|इंद्रप्रस्थ|यमुना बैंक|अक्षरधाम|मयूर विहार-1|मयूर विहार एक्सटेंशन|न्यू अशोक नगर|नोएडा सेक्टर 15|नोएडा सेक्टर 16|नोएडा सेक्टर 18|बॉटेनिकल गार्डन|गोल्फ़ कोर्स|नोएडा सिटी सेंटर|नोएडा सेक्टर 34|नोएडा सेक्टर 52|नोएडा सेक्टर 61|नोएडा सेक्टर 59|नोएडा सेक्टर 62|नोएडा इलेक्ट्रॉनिक सिटी",
+"V": "यमुना बैंक|लक्ष्मी नगर|निर्माण विहार|प्रीत विहार|कड़कड़डूमा|आनंद विहार आईएसबीटी|कौशांबी|वैशाली",
+"M": "बॉटेनिकल गार्डन|ओखला पक्षी विहार|कालिंदी कुंज|जसोला विहार शाहीन बाग|ओखला विहार|जामिया मिल्लिया इस्लामिया|सुखदेव विहार|ओखला एनएसआईसी|कालकाजी मंदिर|नेहरू एन्क्लेव|ग्रेटर कैलाश|चिराग दिल्ली|पंचशील पार्क|हौज़ खास|आईआईटी दिल्ली|आरके पुरम|मुनिरका|वसंत विहार|शंकर विहार|टर्मिनल 1-आईजीआई एयरपोर्ट|सदर बाज़ार छावनी|पालम|दशरथ पुरी|डाबड़ी मोड़-जनकपुरी दक्षिण|जनकपुरी वेस्ट|कृष्णा पार्क एक्सटेंशन",
+"P": "कश्मीरी गेट|लाल क़िला|जामा मस्जिद|दिल्ली गेट|आईटीओ|मंडी हाउस|जनपथ|केंद्रीय सचिवालय|खान मार्केट|जेएलएन स्टेडियम|जंगपुरा|लाजपत नगर|मूलचंद|कैलाश कॉलोनी|नेहरू प्लेस|कालकाजी मंदिर|गोविंदपुरी|हरकेश नगर ओखला|जसोला अपोलो|सरिता विहार|मोहन एस्टेट|तुग़लकाबाद|बदरपुर बॉर्डर|सराय|एनएचपीसी चौक|मेवला महाराजपुर|सेक्टर 28|बड़खल मोड़|ओल्ड फ़रीदाबाद|नीलम चौक अजरौंदा|बाटा चौक|एस्कॉर्ट्स मुजेसर|संत सूरदास (सीही)|राजा नाहर सिंह (बल्लभगढ़)"
+};
+L.I=["Pink Line","#e0648f","Maujpur-Babarpur|Yamuna Vihar|Bhajanpura|Khajuri Khas|Nanaksar-Sonia Vihar|Jagatpur-Wazirabad|Jharoda Majra|Burari|Majlis Park|Azadpur|Shalimar Bagh|Netaji Subhash Place|Shakurpur|Punjabi Bagh West|ESI-Basaidarapur|Rajouri Garden|Mayapuri|Naraina Vihar|Delhi Cantt|Durgabai Deshmukh South Campus|Sir M. Vishweshwaraiah Moti Bagh|Bhikaji Cama Place|Sarojini Nagar|Dilli Haat-INA|South Extension|Lajpat Nagar|Vinobapuri|Ashram|Sarai Kale Khan-Nizamuddin|Mayur Vihar-1|Shri Ram Mandir Mayur Vihar|Trilokpuri-Sanjay Lake|East Vinod Nagar-Mayur Vihar II|Mandawali-West Vinod Nagar|IP Extension|Anand Vihar ISBT|Karkarduma|Karkarduma Court|Krishna Nagar|East Azad Nagar|Welcome|Jaffrabad"];HI.I="मौजपुर-बाबरपुर|यमुना विहार|भजनपुरा|खजूरी खास|नानकसर-सोनिया विहार|जगतपुर-वज़ीराबाद|झड़ौदा माजरा|बुराड़ी|मजलिस पार्क|आज़ादपुर|शालीमार बाग|नेताजी सुभाष प्लेस|शकूरपुर|पंजाबी बाग वेस्ट|ईएसआई-बसईदारापुर|राजौरी गार्डन|मायापुरी|नारायणा विहार|दिल्ली कैंट|दुर्गाबाई देशमुख साउथ कैंपस|सर एम. विश्वेश्वरैया मोती बाग|भीकाजी कामा प्लेस|सरोजिनी नगर|दिल्ली हाट-आईएनए|साउथ एक्सटेंशन|लाजपत नगर|विनोबापुरी|आश्रम|सराय काले खां-निज़ामुद्दीन|मयूर विहार-1|श्री राम मंदिर मयूर विहार|त्रिलोकपुरी-संजय झील|ईस्ट विनोद नगर-मयूर विहार II|मंडावली-वेस्ट विनोद नगर|आईपी एक्सटेंशन|आनंद विहार आईएसबीटी|कड़कड़डूमा|कड़कड़डूमा कोर्ट|कृष्णा नगर|ईस्ट आज़ाद नगर|वेलकम|जाफ़राबाद";
+L.Q=["Pink Line (Shiv Vihar branch)","#e0648f","Maujpur-Babarpur|Gokulpuri|Johri Enclave|Shiv Vihar"];HI.Q="मौजपुर-बाबरपुर|गोकुलपुरी|जौहरी एन्क्लेव|शिव विहार";
+L.N=["Magenta Line (Majlis Park section)","#c4118f","Deepali Chowk|Madhuban Chowk|Uttari Pitampura-Prashant Vihar|Haiderpur Village|Haiderpur Badli Mor|Bhalswa|Majlis Park"];HI.N="दीपाली चौक|मधुबन चौक|उत्तरी पीतमपुरा-प्रशांत विहार|हैदरपुर गाँव|हैदरपुर बादली मोड़|भलस्वा|मजलिस पार्क";
+L.G=["Green Line","#2e9e44","Inderlok|Ashok Park Main|Punjabi Bagh East|Punjabi Bagh West|Shivaji Park|Madipur|Paschim Vihar East|Paschim Vihar West|Peeragarhi|Udyog Nagar|Maharaja Surajmal Stadium|Nangloi|Nangloi Railway Station|Rajdhani Park|Mundka|Mundka Industrial Area|Ghevra|Tikri Kalan|Tikri Border|Pandit Shree Ram Sharma|Bahadurgarh City|Brigadier Hoshiyar Singh"];HI.G="इंद्रलोक|अशोक पार्क मेन|पंजाबी बाग ईस्ट|पंजाबी बाग वेस्ट|शिवाजी पार्क|मादीपुर|पश्चिम विहार ईस्ट|पश्चिम विहार वेस्ट|पीरागढ़ी|उद्योग नगर|महाराजा सूरजमल स्टेडियम|नांगलोई|नांगलोई रेलवे स्टेशन|राजधानी पार्क|मुंडका|मुंडका औद्योगिक क्षेत्र|घेवरा|टीकरी कलां|टीकरी बॉर्डर|पंडित श्री राम शर्मा|बहादुरगढ़ सिटी|ब्रिगेडियर होशियार सिंह";
+L.H=["Green Line (Kirti Nagar branch)","#2e9e44","Ashok Park Main|Satguru Ram Singh Marg|Kirti Nagar"];HI.H="अशोक पार्क मेन|सतगुरु राम सिंह मार्ग|कीर्ति नगर";
+L.A=["Airport Express","#e8740c","New Delhi|Shivaji Stadium|Dhaula Kuan|Delhi Aerocity|IGI Airport|Dwarka Sector 21|Yashobhoomi Dwarka Sector 25"];HI.A="नई दिल्ली|शिवाजी स्टेडियम|धौला कुआँ|दिल्ली एयरोसिटी|आईजीआई एयरपोर्ट|द्वारका सेक्टर 21|यशोभूमि द्वारका सेक्टर 25";
+L.X=["Grey Line","#8a9096","Dwarka|Nangli|Najafgarh|Dhansa Bus Stand"];HI.X="द्वारका|नंगली|नजफ़गढ़|ढांसा बस स्टैंड";
+L.Z=["Aqua Line (Noida)","#00a7b5","Noida Sector 51|Noida Sector 50|Noida Sector 76|Noida Sector 101|Noida Sector 81|NSEZ|Noida Sector 83|Noida Sector 137|Noida Sector 142|Noida Sector 143|Noida Sector 144|Noida Sector 145|Noida Sector 146|Noida Sector 147|Noida Sector 148|Knowledge Park II|Pari Chowk|Alpha 1|Delta 1|GNIDA Office|Depot Station"];HI.Z="नोएडा सेक्टर 51|नोएडा सेक्टर 50|नोएडा सेक्टर 76|नोएडा सेक्टर 101|नोएडा सेक्टर 81|एनएसईज़ेड|नोएडा सेक्टर 83|नोएडा सेक्टर 137|नोएडा सेक्टर 142|नोएडा सेक्टर 143|नोएडा सेक्टर 144|नोएडा सेक्टर 145|नोएडा सेक्टर 146|नोएडा सेक्टर 147|नोएडा सेक्टर 148|नॉलेज पार्क II|परी चौक|अल्फ़ा 1|डेल्टा 1|जीएनआईडीए कार्यालय|डिपो स्टेशन";
+L.D=["Rapid Metro (Gurugram)","#0b5c91","Sector 55-56|Sector 54 Chowk|Sector 53-54|Sector 42-43|Phase 1|Sikandarpur|Phase 2|Belvedere Towers|Cyber City|Moulsari Avenue|Phase 3"];HI.D="सेक्टर 55-56|सेक्टर 54 चौक|सेक्टर 53-54|सेक्टर 42-43|फ़ेज़ 1|सिकंदरपुर|फ़ेज़ 2|बेल्वेडियर टावर्स|साइबर सिटी|मौलसरी एवेन्यू|फ़ेज़ 3";
+for(const k in L)L[k][2]=L[k][2].split("|");
+const T={
+en:{walk:"Walk",sep:"separate fare, please check",fs:"From station",ts:"To station",none:"No station found.",sub:"Delhi Metro routes, made easy. Unofficial demo.",route:"Route",lines:"Lines",from:"From",to:"To",swap:"Swap",go:"Show route",err:"Choose two different stations from the list.",stops:"stops",ch:"interchanges",min:"minutes",fare:"fare (estimate)",toward:"Towards ",dw:"Dwarka side",note:"Unofficial demo. Station lists are from Wikipedia and general knowledge and are not verified with DMRC. The Golden Line and Krishna Park Extension to Deepali Chowk are not included. Fare and time are estimates. Check with DMRC before you travel. Data: 31 Dec 2026.",
+n:{R:"Red Line",Y:"Yellow Line",B:"Blue Line",V:"Blue Line (Vaishali branch)",M:"Magenta Line",P:"Violet Line",I:"Pink Line",Q:"Pink Line (Shiv Vihar branch)",N:"Magenta Line (Majlis Park section)",G:"Green Line",H:"Green Line (Kirti Nagar branch)",A:"Airport Express",X:"Grey Line",Z:"Aqua Line (Noida)",D:"Rapid Metro (Gurugram)"}},
+hi:{walk:"पैदल चलें",sep:"अलग किराया, जाँच लें",fs:"कहाँ से",ts:"कहाँ तक",none:"कोई स्टेशन नहीं मिला।",sub:"दिल्ली मेट्रो का रास्ता, आसानी से। अनौपचारिक डेमो।",route:"रास्ता",lines:"लाइनें",from:"कहाँ से",to:"कहाँ तक",swap:"अदला-बदली",go:"रास्ता दिखाएँ",err:"सूची में से दो अलग स्टेशन चुनें।",stops:"स्टेशन आगे",ch:"इंटरचेंज",min:"मिनट",fare:"किराया (अनुमान)",toward:" की ओर",dw:"द्वारका",note:"अनौपचारिक डेमो। स्टेशन सूची विकिपीडिया और सामान्य जानकारी से है, DMRC से पुष्टि नहीं हुई है। गोल्डन लाइन और कृष्णा पार्क एक्सटेंशन से दीपाली चौक का हिस्सा शामिल नहीं है। किराया और समय अनुमानित हैं। यात्रा से पहले DMRC से जाँच करें। डेटा: 31 दिसंबर 2026।",
+n:{R:"रेड लाइन",Y:"येलो लाइन",B:"ब्लू लाइन",V:"ब्लू लाइन (वैशाली शाखा)",M:"मजेंटा लाइन",P:"वायलेट लाइन",I:"पिंक लाइन",Q:"पिंक लाइन (शिव विहार शाखा)",N:"मजेंटा लाइन (मजलिस पार्क सेक्शन)",G:"ग्रीन लाइन",H:"ग्रीन लाइन (कीर्ति नगर शाखा)",A:"एयरपोर्ट एक्सप्रेस",X:"ग्रे लाइन",Z:"एक्वा लाइन (नोएडा)",D:"रैपिड मेट्रो (गुरुग्राम)"}}};
+let lang="en";
+const hi={};for(const k in L){const h=HI[k].split("|");if(h.length!==L[k][2].length)console.error("count",k);L[k][2].forEach((n,i)=>hi[n]=h[i])}
+const nm=n=>lang==="hi"?hi[n]:n;
+const at={};
+for(const k in L)L[k][2].forEach((n,i)=>(at[n]=at[n]||[]).push([k,i]));
+const $=id=>document.getElementById(id);
+const WALK={"Dhaula Kuan":"Durgabai Deshmukh South Campus","Noida Sector 52":"Noida Sector 51"};
+for(const [x,y] of Object.entries(WALK))WALK[y]=x;
+function find(a,b){
+ const dist={},prev={},q=at[a].map(([k,i])=>{const id=k+":"+i;dist[id]=0;return id});
+ while(q.length){
+  q.sort((x,y)=>dist[x]-dist[y]);
+  const u=q.shift(),[k,s]=u.split(":"),i=+s,n=L[k][2][i];
+  if(n===b){const p=[];for(let v=u;v;v=prev[v])p.unshift(v.split(":"));return p}
+  const next=[];
+  if(i>0)next.push([k+":"+(i-1),2.2]);
+  if(i<L[k][2].length-1)next.push([k+":"+(i+1),2.2]);
+  const len=L[k][2].length;
+  if(k==="I"&&(i===0||i===len-1))next.push([k+":"+(len-1-i),2.2]);
+  if(k==="D"&&(i===6||i===10))next.push([k+":"+(16-i),2.2]);
+  if(WALK[n])at[WALK[n]].forEach(([k2,j])=>next.push([k2+":"+j,10]));
+  at[n].forEach(([k2,j])=>{if(k2!==k)next.push([k2+":"+j,5])});
+  for(const[v,w]of next)if(dist[v]===undefined||dist[u]+w<dist[v]){dist[v]=dist[u]+w;prev[v]=u;if(!q.includes(v))q.push(v)}
+ }
+}
+const match=t=>{t=t.trim().toLowerCase();return Object.keys(at).find(n=>n.toLowerCase()===t||hi[n]===t)};
+function show(){
+ const a=match($("a").value),b=match($("b").value),o=$("out");
+ if(!a||!b||a===b){o.innerHTML=`<div class="box">${T[lang].err}</div>`;return}
+ const legs=[];
+ for(const[k,i]of find(a,b)){let g=legs[legs.length-1];if(!g||g.k!==k)legs.push(g={k,i:[]});g.i.push(+i)}
+ const ride=legs.filter(g=>g.i.length>1),hops=ride.reduce((t,g)=>t+g.i.length-1,0),ch=Math.max(0,ride.length-1),sep=ride.some(g=>"AZD".includes(g.k));
+ const km=hops*1.15,fare=km<=2?11:km<=5?21:km<=12?32:km<=21?43:km<=32?54:64;
+ o.innerHTML='<div class="stats">'+[[hops,T[lang].stops],[ch,T[lang].ch],["~"+Math.round(hops*2.2+ch*5),T[lang].min],[sep?"—":"~₹"+fare,sep?T[lang].sep:T[lang].fare]].map(x=>`<div class="box stat"><b>${x[0]}</b>${x[1]}</div>`).join("")+"</div>"+
+ legs.map((g,x)=>{const[,c,st]=L[g.k],name=T[lang].n[g.k];let html="";
+  if(x){const p=legs[x-1],from=L[p.k][2][p.i[p.i.length-1]],to=st[g.i[0]];if(from!==to)html=`<div class="box">${T[lang].walk}: <b>${nm(from)}</b> → <b>${nm(to)}</b></div>`}
+  if(g.i.length<2)return html;
+  const up=g.i[1]>g.i[0],loop=g.k==="I"||g.k==="D",end=g.k==="V"&&!up?T[lang].dw:nm(st[loop?g.i[1]:up?st.length-1:0]),way=lang==="hi"?end+T.hi.toward:T.en.toward+end;
+  return html+`<div class="box leg" style="--c:${c}"><h2>${name}</h2><small>${way}</small><ol>${g.i.map(i=>`<li>${nm(st[i])}</li>`).join("")}</ol></div>`}).join("");
+}
+$("f").onsubmit=e=>{e.preventDefault();show()};
+$("swap").onclick=()=>{[$("a").value,$("b").value]=[$("b").value,$("a").value];show()};
+function setLang(l){
+ const va=match($("a").value),vb=match($("b").value);lang=l;document.documentElement.lang=l;
+ document.querySelectorAll("[data-t]").forEach(e=>e.textContent=T[l][e.dataset.t]);
+ if(va)$("a").value=nm(va);if(vb)$("b").value=nm(vb);
+ $("lines").innerHTML=Object.entries(L).map(([k,[,c,st]])=>`<details class="box" style="--c:${c}"><summary>${T[l].n[k]}</summary><ol>${st.map(x=>`<li>${nm(x)}</li>`).join("")}</ol></details>`).join("");
+ show();$("pick").hidden=true;
+}
+document.querySelectorAll("[data-l]").forEach(e=>e.onclick=()=>setLang(e.dataset.l));
+$("lang").onclick=()=>$("pick").hidden=false;
+let fav=[];try{fav=JSON.parse(localStorage.getItem("fav"))||[]}catch(e){}
+let target="a";
+const train='<svg width="28" height="28" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 3h10a3 3 0 013 3v9a3 3 0 01-3 3l2 3h-2.5l-2-3h-5l-2 3H5l2-3a3 3 0 01-3-3V6a3 3 0 013-3zM6 7v4h12V7zm2 6.500a1.3 1.3 0 100 2.600 1.3 1.3 0 000-2.600zm8 0a1.3 1.3 0 100 2.600 1.3 1.3 0 000-2.600z"/></svg>';
+function draw(){
+ const q=$("q").value.trim().toLowerCase();
+ const names=Object.keys(at).filter(n=>n.toLowerCase().includes(q)||hi[n].includes(q))
+  .sort((x,y)=>(fav.includes(y)-fav.includes(x))||nm(x).localeCompare(nm(y),lang,{numeric:true}));
+ $("list").innerHTML=names.map(n=>{
+  const c=[...new Set(at[n].map(([k])=>L[k==="V"?"B":k][1]))];
+  const bg=c.length>1?`linear-gradient(90deg,${c.map((x,i)=>`${x} ${i*100/c.length}% ${(i+1)*100/c.length}%`)})`:c[0];
+  const on=fav.includes(n),other=lang==="hi"?n:hi[n];
+  return `<div class="item"><button type="button" class="sel" data-n="${n}"><span class="ic" style="background:${bg}">${train}</span><span><b>${nm(n)}</b><small>${other}</small></span></button><button type="button" class="fav" data-f="${n}" aria-label="Favourite ${n}" aria-pressed="${on}">${on?"&#9829;":"&#9825;"}</button></div>`}).join("")||`<p>${T[lang].none}</p>`;
+}
+function openPick(id){
+ target=id;$("stt").textContent=$("q").placeholder=T[lang][id==="a"?"fs":"ts"];
+ $("q").value="";draw();$("st").hidden=false;$("st").scrollTop=0;document.body.style.overflow="hidden";
+}
+function closePick(){$("st").hidden=true;document.body.style.overflow=""}
+["a","b"].forEach(id=>{$(id).onclick=()=>openPick(id);$(id).onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openPick(id)}}});
+$("q").oninput=draw;$("back").onclick=closePick;
+$("list").onclick=e=>{
+ const f=e.target.closest("[data-f]"),n=e.target.closest("[data-n]");
+ if(f){const x=f.dataset.f;fav=fav.includes(x)?fav.filter(y=>y!==x):[...fav,x];try{localStorage.setItem("fav",JSON.stringify(fav))}catch(e){}draw()}
+ else if(n){$(target).value=nm(n.dataset.n);closePick();show()}
+};
+function tab(l){$("lines").hidden=!l;$("route").hidden=l;$("tl").setAttribute("aria-pressed",l);$("tr").setAttribute("aria-pressed",!l)}
+$("tr").onclick=()=>tab(false);$("tl").onclick=()=>tab(true);
+setLang("en");$("pick").hidden=false;
+</script>
+
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
