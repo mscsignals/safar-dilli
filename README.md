@@ -1,15 +1,19 @@
-# Safar Dilli
+# Safar Dilli — Auto-Updating Delhi Metro PWA
 
-Offline-ready PWA for Delhi Metro routes, fare estimates, platforms, and an interactive SVG map.
+Fast, offline-first Delhi Metro route finder with automatic background data sync via `metro-data.json` and GitHub Actions.
 
-## Data Sources & Authenticity
-- **Timetable & Segment Distances (`SEG`, `FL`):** Based on OTD Delhi (`India_GTFS`, 2025-era snapshot). Verify live peak/off-peak frequencies at the station.
-- **Lines & Stations (`L`, `HI`):** Community/Wikipedia-derived lists; cross-check new Phase-IV openings and extensions with DMRC (`delhimetrorail.com`).
-- **Fares (`fares`):** Distance-slab estimates with Sunday/holiday adjustments. Airport Express, Aqua Line, and Rapid Metro require separate tickets.
-- **Official Links:** DMRC Smart Card (`dmrcsmartcard.com`), DMRC WhatsApp ticketing (`+91 96508 55800`), and CISF prohibited items PDF.
+## Upgrades Included
+- **Auto Data Sync (`metro-data.json`):** App loads cached data instantly for zero-lag offline use, then silently fetches the latest `metro-data.json` (`cache: "no-store"`) and updates fares/lines/notes without touching `index.html`.
+- **Interactive Data Badge:** Tap the `Data: ... ✓` pill in the home header to force a live refresh anytime.
+- **GitHub Actions Auto-Update (`.github/workflows/auto-update-data.yml`):** Weekly scheduled workflow ready to plug into your DMRC/GTFS parser.
+- **Service Worker `safar-v3`:** Network-first caching specifically for `metro-data.json` plus automatic old-cache cleanup.
+- **UI Polish:** Option 4 (Route Pin & Train) inline SVG logo, matching `icon-192.png` / `icon-512.png`, 2-line auto-fitting route header (`fitRouteTitle`), station aliases (`NDLS`, `CP`, `IGI`, `HUDA`), and CO₂/distance stats.
 
-## Upgrades in This Build
-- Header logo (Option 4: Route Pin & Train) plus regenerated `icon-192.png` and `icon-512.png`.
-- Auto-fitting 2-line route title (`fitRouteTitle`) to prevent awkward wrapping on long station names.
-- Pink Line loop bug fix, station search auto-focus & aliases (`NDLS`, `CP`, `IGI`, `HUDA`, etc.), interactive map mouse-wheel zoom, and distance/CO₂ metrics.
-- Service worker cache bumped to `safar-v2` with automatic cleanup of older caches.
+## Repo Layout (keep files at root)
+- `index.html`
+- `metro-data.json`
+- `sw.js`
+- `manifest.webmanifest`
+- `icon-192.png`
+- `icon-512.png`
+- `.github/workflows/auto-update-data.yml`

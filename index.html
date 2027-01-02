@@ -122,6 +122,11 @@ a.btn{display:block;text-align:center;text-decoration:none;background:var(--acce
 #map text{font-family:Barlow,Mukta,sans-serif;font-weight:700;fill:#101418;paint-order:stroke;stroke:#fff;pointer-events:none}
 .zm{display:flex;gap:10px}.zm button{flex:1}
 .eco{text-align:center;font-size:14px;background:var(--soft);padding:10px;border-radius:10px;border:2px dashed var(--line)}
+
+#dataBadge{display:inline-flex;align-items:center;gap:6px;background:#ffffff18;color:#fff;border:1.5px solid #ffffff38;border-radius:999px;padding:4px 10px;font:600 11.5px Barlow,Mukta,system-ui,sans-serif;margin-top:6px;cursor:pointer;backdrop-filter:blur(4px)}
+#dataBadge.fresh{border-color:#4ade80;color:#bbf7d0}
+#dataBadge:active{transform:scale(.97)}
+
 </style>
 </head>
 <body>
@@ -139,7 +144,7 @@ a.btn{display:block;text-align:center;text-decoration:none;background:var(--acce
   <circle cx="24" cy="31" r="1.5" fill="#06130f"/>
   <circle cx="32" cy="31" r="1.5" fill="#06130f"/>
   <path d="M23 38l-3 5M33 38l3 5" stroke="#06130f" stroke-width="2.5" stroke-linecap="round"/>
-</svg><div><h1>Safar Dilli</h1><p data-t="sub"></p></div></header>
+</svg><div><h1>Safar Dilli</h1><p data-t="sub"></p><button type="button" id="dataBadge" onclick="checkLiveDataUpdate(true)" title="Tap to check for latest metro data">Data: 2 Jan 2027 ✓</button></div></header>
 <div class="pad">
 <button type="button" class="box" id="plan"><span class="st">
 <span class="pt"><i></i><span><small data-t="from"></small><b id="ha"></b></span></span>
@@ -267,7 +272,7 @@ function shortestKm(a,b){
  }
 }
 const holiday=d=>d.getDay()===0||["0-26","7-15","9-2"].includes(d.getMonth()+"-"+d.getDate());
-function fares(km,d){const i=km<=2?0:km<=5?1:km<=12?2:km<=21?3:km<=32?4:5,h=holiday(d),f=(h?[11,11,21,32,43,54]:[11,21,32,43,54,64])[i];
+function fares(km,d){const lf=window.LIVE_FARES;const i=km<=2?0:km<=5?1:km<=12?2:km<=21?3:km<=32?4:5,h=holiday(d),wk=(lf&&lf.weekday)||[11,21,32,43,54,64],hl=(lf&&lf.holiday)||[11,11,21,32,43,54],f=(h?hl:wk)[i];
  return{h,f,card:Math.floor(f*9/10),off:Math.floor(f*8/10)}}
 function fareBox(a,b,sep){
  const km=sep?undefined:shortestKm(a,b);

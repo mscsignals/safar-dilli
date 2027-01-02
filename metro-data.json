@@ -1,0 +1,27 @@
+{
+  "version": "2027.01.02",
+  "updated": "2 Jan 2027",
+  "source": "Safar Dilli Auto-Sync (DMRC Slabs + OTD Delhi GTFS baseline)",
+  "fares": {
+    "weekday": [
+      11,
+      21,
+      32,
+      43,
+      54,
+      64
+    ],
+    "holiday": [
+      11,
+      11,
+      21,
+      32,
+      43,
+      54
+    ]
+  },
+  "note": {
+    "en": "Auto-sync enabled via metro-data.json. Timetable baseline: OTD Delhi (India_GTFS). Fares follow DMRC distance slabs. Separate tickets apply for Airport Express, Aqua Line & Rapid Metro.",
+    "hi": "metro-data.json से ऑटो-अपडेट चालू है। समय आधार: OTD Delhi (India_GTFS)। किराया DMRC दूरी स्लैब के अनुसार है। एयरपोर्ट एक्सप्रेस, एक्वा लाइन और रैपिड मेट्रो के लिए अलग टिकट लगता है।"
+  }
+}
