@@ -23,6 +23,9 @@ h2{font-size:23px}small{color:var(--mute)}
 .sign h1{font-size:34px;text-transform:uppercase;letter-spacing:.5px;min-width:0;overflow-wrap:anywhere}
 .sign p{margin:2px 0 0;opacity:.85;font-size:14px}.sign>div{min-width:0}
 .sign.big h1{font-size:46px}
+#rt{display:grid;gap:3px;font-size:26px;line-height:1.15;letter-spacing:.3px}
+#rt .rt-from{font-size:18px;opacity:.9;font-weight:600;font-family:Barlow,Mukta,system-ui,sans-serif;text-transform:none;letter-spacing:0}
+#rt .rt-to{color:var(--accent);display:flex;align-items:baseline;gap:6px}
 button{font:700 17px Barlow,Mukta,system-ui,sans-serif;color:var(--ink);background:var(--card);border:2.5px solid var(--line);border-radius:10px;padding:11px 14px;cursor:pointer;box-shadow:var(--sh);transition:transform .08s ease,box-shadow .08s ease}
 button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--line)}
 button:focus-visible,input:focus-visible{outline:3px solid #3b82f6;outline-offset:3px}
@@ -315,7 +318,7 @@ function sync(){
  document.querySelectorAll("[data-en]").forEach(e=>e.textContent=e.dataset[lang]);
  const a=match($("a").value),b=match($("b").value);
  $("ha").textContent=$("a").value;$("hb").textContent=$("b").value;
- $("rt").textContent=a&&b?nm(a)+" → "+nm(b):"";
+ $("rt").innerHTML=a&&b?`<span class="rt-from">${nm(a)}</span><span class="rt-to"><span aria-hidden="true">→</span><span>${nm(b)}</span></span>`:"";
  $("rec").innerHTML=recent.filter(r=>at[r[0]]&&at[r[1]]).map((r,i)=>`<button type="button" data-r="${i}"><b>${nm(r[0])}</b><span>↓ ${nm(r[1])}</span></button>`).join("")||`<p class="box" style="margin:0">${tr("Your searches will show here.","आपकी खोजें यहाँ दिखेंगी।")}</p>`;
  $("clr").hidden=!recent.length;extras();
 }
