@@ -95,6 +95,14 @@ small{color:var(--mute)}
 .tile{width:66px;height:66px;border-radius:20px;transform:rotate(-5deg)}
 .tile svg{width:36px;height:36px;filter:drop-shadow(0 2px 1px #0005)}
 #items i{width:42px;height:42px;border-radius:14px}#items i svg{width:24px;height:24px}
+.stats .stat:nth-child(3){grid-column:1/-1}
+.fare{display:grid;gap:12px}
+.fr{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:color-mix(in srgb,var(--c) 15%,var(--card));box-shadow:0 5px 0 color-mix(in srgb,var(--c) 50%,var(--card))}
+.fr span{min-width:0}.fr b{display:block}.fr small{display:block;line-height:1.3}
+.fr strong{font:800 28px "Baloo 2",system-ui,sans-serif;white-space:nowrap}
+.pf{display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px;border-radius:16px;background:color-mix(in srgb,var(--c) 16%,var(--card))}
+.pf b{flex:none;min-width:54px;height:54px;padding:0 8px;display:grid;place-items:center;border-radius:14px;background:var(--c);color:#fff;font:800 24px "Baloo 2",system-ui,sans-serif;box-shadow:0 5px 0 #0004;white-space:nowrap}
+.pf span{min-width:0;line-height:1.4}
 </style>
 <main class="app">
 <button type="button" id="mb" aria-label="Menu" aria-expanded="false">&#9776;</button>
@@ -153,9 +161,9 @@ L.Z=["Aqua Line (Noida)","#00a7b5","Noida Sector 51|Noida Sector 50|Noida Sector
 L.D=["Rapid Metro (Gurugram)","#0b5c91","Sector 55-56|Sector 54 Chowk|Sector 53-54|Sector 42-43|Phase 1|Sikandarpur|Phase 2|Belvedere Towers|Cyber City|Moulsari Avenue|Phase 3"];HI.D="सेक्टर 55-56|सेक्टर 54 चौक|सेक्टर 53-54|सेक्टर 42-43|फ़ेज़ 1|सिकंदरपुर|फ़ेज़ 2|बेल्वेडियर टावर्स|साइबर सिटी|मौलसरी एवेन्यू|फ़ेज़ 3";
 for(const k in L)L[k][2]=L[k][2].split("|");
 const T={
-en:{explore:"Explore",lbl:"Language",theme:"Colour theme",green:"Green",white:"White",walk:"Walk",sep:"separate fare, please check",fs:"From station",ts:"To station",none:"No station found.",sub:"Delhi Metro routes, made easy. Unofficial demo.",route:"Route",lines:"Lines",from:"From",to:"To",swap:"Swap",go:"Show route",err:"Choose two different stations from the list.",stops:"stops",ch:"interchanges",min:"minutes",fare:"fare (estimate)",toward:"Towards ",dw:"Dwarka side",note:"Unofficial demo. Station lists are from Wikipedia and general knowledge and are not verified with DMRC. The Golden Line and Krishna Park Extension to Deepali Chowk are not included. Travel time comes from an older DMRC timetable (valid to 2025) where available. Fare is an estimate. Check with DMRC before you travel. Timetable source: OTD Delhi via India_GTFS. Data: 31 Dec 2026.",
+en:{explore:"Explore",lbl:"Language",theme:"Colour theme",green:"Green",white:"White",walk:"Walk",sep:"separate fare, please check",fs:"From station",ts:"To station",none:"No station found.",sub:"Delhi Metro routes, made easy. Unofficial demo.",route:"Route",lines:"Lines",from:"From",to:"To",swap:"Swap",go:"Show route",err:"Choose two different stations from the list.",stops:"stops",ch:"interchanges",min:"minutes",fare:"fare (estimate)",toward:"Towards ",dw:"Dwarka side",note:"Unofficial demo. Station lists are from Wikipedia and general knowledge and are not verified with DMRC. The Golden Line and Krishna Park Extension to Deepali Chowk are not included. Travel time comes from an older DMRC timetable (valid to 2025) where available. Fare follows DMRC distance slabs; the fare charged at the station is final. Check with DMRC before you travel. Timetable source: OTD Delhi via India_GTFS. Data: 31 Dec 2026.",
 n:{R:"Red Line",Y:"Yellow Line",B:"Blue Line",V:"Blue Line (Vaishali branch)",M:"Magenta Line",P:"Violet Line",I:"Pink Line",Q:"Pink Line (Shiv Vihar branch)",N:"Magenta Line (Majlis Park section)",G:"Green Line",H:"Green Line (Kirti Nagar branch)",A:"Airport Express",X:"Grey Line",Z:"Aqua Line (Noida)",D:"Rapid Metro (Gurugram)"}},
-hi:{explore:"और देखें",lbl:"भाषा",theme:"रंग थीम",green:"हरा",white:"सफ़ेद",walk:"पैदल चलें",sep:"अलग किराया, जाँच लें",fs:"कहाँ से",ts:"कहाँ तक",none:"कोई स्टेशन नहीं मिला।",sub:"दिल्ली मेट्रो का रास्ता, आसानी से। अनौपचारिक डेमो।",route:"रास्ता",lines:"लाइनें",from:"कहाँ से",to:"कहाँ तक",swap:"अदला-बदली",go:"रास्ता दिखाएँ",err:"सूची में से दो अलग स्टेशन चुनें।",stops:"स्टेशन आगे",ch:"इंटरचेंज",min:"मिनट",fare:"किराया (अनुमान)",toward:" की ओर",dw:"द्वारका",note:"अनौपचारिक डेमो। स्टेशन सूची विकिपीडिया और सामान्य जानकारी से है, DMRC से पुष्टि नहीं हुई है। गोल्डन लाइन और कृष्णा पार्क एक्सटेंशन से दीपाली चौक का हिस्सा शामिल नहीं है। यात्रा का समय जहाँ उपलब्ध है, DMRC की पुरानी समय-सारणी (2025 तक) से है। किराया अनुमानित है। यात्रा से पहले DMRC से जाँच करें। डेटा: 31 दिसंबर 2026।",
+hi:{explore:"और देखें",lbl:"भाषा",theme:"रंग थीम",green:"हरा",white:"सफ़ेद",walk:"पैदल चलें",sep:"अलग किराया, जाँच लें",fs:"कहाँ से",ts:"कहाँ तक",none:"कोई स्टेशन नहीं मिला।",sub:"दिल्ली मेट्रो का रास्ता, आसानी से। अनौपचारिक डेमो।",route:"रास्ता",lines:"लाइनें",from:"कहाँ से",to:"कहाँ तक",swap:"अदला-बदली",go:"रास्ता दिखाएँ",err:"सूची में से दो अलग स्टेशन चुनें।",stops:"स्टेशन आगे",ch:"इंटरचेंज",min:"मिनट",fare:"किराया (अनुमान)",toward:" की ओर",dw:"द्वारका",note:"अनौपचारिक डेमो। स्टेशन सूची विकिपीडिया और सामान्य जानकारी से है, DMRC से पुष्टि नहीं हुई है। गोल्डन लाइन और कृष्णा पार्क एक्सटेंशन से दीपाली चौक का हिस्सा शामिल नहीं है। यात्रा का समय जहाँ उपलब्ध है, DMRC की पुरानी समय-सारणी (2025 तक) से है। किराया DMRC के दूरी स्लैब के अनुसार है; स्टेशन पर लिया गया किराया ही अंतिम है। यात्रा से पहले DMRC से जाँच करें। डेटा: 31 दिसंबर 2026।",
 n:{R:"रेड लाइन",Y:"येलो लाइन",B:"ब्लू लाइन",V:"ब्लू लाइन (वैशाली शाखा)",M:"मजेंटा लाइन",P:"वायलेट लाइन",I:"पिंक लाइन",Q:"पिंक लाइन (शिव विहार शाखा)",N:"मजेंटा लाइन (मजलिस पार्क सेक्शन)",G:"ग्रीन लाइन",H:"ग्रीन लाइन (कीर्ति नगर शाखा)",A:"एयरपोर्ट एक्सप्रेस",X:"ग्रे लाइन",Z:"एक्वा लाइन (नोएडा)",D:"रैपिड मेट्रो (गुरुग्राम)"}}};
 let lang="en";
 const hi={};for(const k in L){const h=HI[k].split("|");if(h.length!==L[k][2].length)console.error("count",k);L[k][2].forEach((n,i)=>hi[n]=h[i])}
@@ -185,6 +193,34 @@ function find(a,b){
   for(const[v,w]of next)if(dist[v]===undefined||dist[u]+w<dist[v]){dist[v]=dist[u]+w;prev[v]=u;if(!q.includes(v))q.push(v)}
  }
 }
+// fare uses the shortest distance on DMRC lines, not the route shown
+function shortestKm(a,b){
+ const dist={[a]:0},q=[a],done=new Set();
+ while(q.length){
+  q.sort((x,y)=>dist[x]-dist[y]);const n=q.shift();
+  if(n===b)return dist[n];if(done.has(n))continue;done.add(n);
+  for(const[k,i]of at[n]){if("ADZ".includes(k))continue;const st=L[k][2],len=st.length,js=[i-1,i+1];
+   if(k==="I"&&(i===0||i===len-1))js.push(len-1-i);
+   for(const j of js){const m=st[j];if(!m)continue;const d=seg(n,m),v=dist[n]+(d?d[1]/1000:1.15);if(dist[m]===undefined||v<dist[m]){dist[m]=v;q.push(m)}}}
+ }
+}
+const holiday=d=>d.getDay()===0||["0-26","7-15","9-2"].includes(d.getMonth()+"-"+d.getDate());
+function fares(km,d){const i=km<=2?0:km<=5?1:km<=12?2:km<=21?3:km<=32?4:5,h=holiday(d),f=(h?[11,11,21,32,43,54]:[11,21,32,43,54,64])[i];
+ return{h,f,card:Math.floor(f*9/10),off:Math.floor(f*8/10)}}
+function fareBox(a,b,sep){
+ const km=sep?undefined:shortestKm(a,b);
+ if(km===undefined)return `<div class="box"><h2>${tr("Fare","किराया")}</h2><p>${tr("This trip uses a line with its own ticket. Please check the fare at the station.","इस सफ़र में अलग टिकट वाली लाइन है। किराया स्टेशन पर पता करें।")}</p></div>`;
+ const x=fares(km,new Date()),row=(c,t,sub,v)=>`<div class="fr" style="--c:${c}"><span><b>${t}</b><small>${sub}</small></span><strong>₹${v}</strong></div>`;
+ return `<div class="box fare"><h2>${tr("Ticket fare","टिकट किराया")}</h2>`+
+ row("#3b6fe0",tr("Token / QR ticket","टोकन / QR टिकट"),x.h?tr("Sunday and national holiday","रविवार और राष्ट्रीय अवकाश"):tr("Monday to Saturday","सोमवार से शनिवार"),x.f)+
+ row("#10a574",tr("Smart card","स्मार्ट कार्ड"),tr("10% off","10% छूट"),x.card)+
+ (x.h?"":row("#8b5cf6",tr("Smart card, off-peak","स्मार्ट कार्ड, ऑफ़-पीक"),tr("20% off: before 8 AM, 12–5 PM, after 9 PM","20% छूट: सुबह 8 से पहले, 12–5 बजे, रात 9 के बाद"),x.off))+`</div>`;
+}
+const PF={"Hauz Khas":{"Y":{"u":1,"d":2},"M":{"d":3,"u":4}},"Dilli Haat-INA":{"Y":{"u":1,"d":2}},"Azadpur":{"Y":{"u":1,"d":2}},"New Delhi":{"Y":{"u":1,"d":2}},"Chandni Chowk":{"Y":{"u":1,"d":2}},"Central Secretariat":{"Y":{"u":1,"d":2},"P":{"u":3,"d":4}},"Rajiv Chowk":{"Y":{"u":1,"d":2},"B":{"u":3,"d":4}},"Kashmere Gate":{"Y":{"u":1,"d":2},"R":{"d":3,"u":4},"P":{"u":5}},"Mandi House":{"B":{"u":1,"d":2},"P":{"u":3,"d":4}},"Noida Sector 15":{"B":{"u":1,"d":2}},"Botanical Garden":{"B":{"u":1,"d":2},"M":{"u":4}},"Terminal 1-IGI Airport":{"M":{"d":1,"u":2}},"Janakpuri West":{"B":{"u":1,"d":2},"M":{"d":3,"u":4}},"Kalkaji Mandir":{"P":{"u":1,"d":2},"M":{"d":3,"u":4}},"Inderlok":{"R":{"d":1,"u":2},"G":{"u":"3 / 4"}},"Kirti Nagar":{"B":{"u":1,"d":2},"H":{"d":3}},"Lajpat Nagar":{"P":{"u":1,"d":2}}};
+function platform(k,from,up,way){
+ const n=((PF[from]||{})[k]||{})[up?"u":"d"];
+ return `<div class="pf">${n?`<b>${n}</b>`:""}<span><strong>${n?tr("Platform","प्लेटफ़ॉर्म")+" "+n:tr("Platform: check the station signboard","प्लेटफ़ॉर्म: स्टेशन का साइनबोर्ड देखें")}</strong><br>${way}<br><small>${tr("Board at","यहाँ से चढ़ें")}: ${nm(from)}</small></span></div>`;
+}
 const match=t=>{t=t.trim().toLowerCase();return Object.keys(at).find(n=>n.toLowerCase()===t||hi[n]===t)};
 let shown=false;
 function show(){
@@ -194,16 +230,15 @@ function show(){
  const legs=[];
  for(const[k,i]of find(a,b)){let g=legs[legs.length-1];if(!g||g.k!==k)legs.push(g={k,i:[]});g.i.push(+i)}
  const ride=legs.filter(g=>g.i.length>1),hops=ride.reduce((t,g)=>t+g.i.length-1,0),ch=Math.max(0,ride.length-1),sep=ride.some(g=>"AZD".includes(g.k));
- let km=0,run=0,walks=0;
- for(const g of ride)for(let j=1;j<g.i.length;j++){const x=L[g.k][2][g.i[j-1]],y=L[g.k][2][g.i[j]],d=seg(x,y);km+=d?d[1]/1000:1.15;run+=mins(x,y)}
+ let run=0,walks=0;
+ for(const g of ride)for(let j=1;j<g.i.length;j++){const x=L[g.k][2][g.i[j-1]],y=L[g.k][2][g.i[j]],d=seg(x,y);run+=mins(x,y)}
  for(let j=1;j<legs.length;j++){const p=legs[j-1];if(L[p.k][2][p.i[p.i.length-1]]!==L[legs[j].k][2][legs[j].i[0]])walks++}
- const fare=km<=2?11:km<=5?21:km<=12?32:km<=21?43:km<=32?54:64;
- o.innerHTML='<div class="stats">'+[[hops,T[lang].stops],[ch,T[lang].ch],["~"+Math.round(run+ch*5+walks*5),T[lang].min],[sep?"—":"~₹"+fare,sep?T[lang].sep:T[lang].fare]].map(x=>`<div class="box stat"><b>${x[0]}</b>${x[1]}</div>`).join("")+"</div>"+
+ o.innerHTML='<div class="stats">'+[[hops,T[lang].stops],[ch,T[lang].ch],["~"+Math.round(run+ch*5+walks*5),T[lang].min]].concat([]).map(x=>`<div class="box stat"><b>${x[0]}</b>${x[1]}</div>`).join("")+"</div>"+fareBox(a,b,sep)+
  legs.map((g,x)=>{const[,c,st]=L[g.k],name=T[lang].n[g.k];let html="";
   if(x){const p=legs[x-1],from=L[p.k][2][p.i[p.i.length-1]],to=st[g.i[0]];if(from!==to)html=`<div class="box">${T[lang].walk}: <b>${nm(from)}</b> → <b>${nm(to)}</b></div>`}
   if(g.i.length<2)return html;
   const up=g.i[1]>g.i[0],loop=g.k==="I"||g.k==="D",end=g.k==="V"&&!up?T[lang].dw:nm(st[loop?g.i[1]:up?st.length-1:0]),way=lang==="hi"?end+T.hi.toward:T.en.toward+end;
-  return html+`<div class="box leg" style="--c:${c}"><h2>${name}</h2><small>${way}</small><ol>${g.i.map(i=>`<li>${nm(st[i])}</li>`).join("")}</ol></div>`}).join("");
+  return html+`<div class="box leg" style="--c:${c}"><h2>${name}</h2>${platform(g.k,st[g.i[0]],up,way)}<ol>${g.i.map(i=>`<li>${nm(st[i])}</li>`).join("")}</ol></div>`}).join("");
 }
 $("f").onsubmit=e=>{e.preventDefault();shown=true;show();$("out").scrollIntoView({behavior:"smooth"})};
 $("swap").onclick=()=>{[$("a").value,$("b").value]=[$("b").value,$("a").value];show()};
